@@ -1,0 +1,13 @@
+{
+  "name": "ios-railway-panel",
+  "version": "2.0.0",
+  "description": "Authentic iOS-Styled VLESS & Trojan WebSocket Panel for Railway",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.7.0",
+    "ws": "^8.18.0"
+  }
+}

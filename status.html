@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>وضعیت اشتراک</title>
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <style>
+    body {
+      margin: 0; background: #000; color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Vazirmatn", sans-serif;
+      padding: 20px 16px 40px; min-height: 100dvh;
+    }
+    .wrap { max-width: 440px; margin: 0 auto; }
+    .card {
+      background: #1C1C1E; border-radius: 22px; padding: 20px;
+      border: 0.5px solid rgba(84,84,88,0.45); margin-bottom: 14px;
+    }
+    .bar { height: 8px; background: rgba(118,118,128,0.24); border-radius: 99px; overflow: hidden; margin: 12px 0; }
+    .fill { height: 100%; background: #0A84FF; border-radius: 99px; }
+    .btn {
+      width: 100%; background: #0A84FF; color: #fff; border: none; border-radius: 14px;
+      padding: 13px; font-size: 14px; font-weight: 700; font-family: inherit; cursor: pointer; margin-bottom: 8px;
+    }
+    .btn.sec { background: #2C2C2E; }
+    .qr { background: #fff; padding: 12px; border-radius: 16px; display: inline-block; }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="root">
+    <div class="card" style="text-align:center;color:rgba(235,235,245,0.6)">در حال بارگذاری...</div>
+  </div>
+  <script>
+    const token = location.pathname.split('/status/')[1];
+    function fmt(b) {
+      if (!b) return '0 B';
+      const u = ['B','KB','MB','GB','TB'];
+      const i = Math.min(4, Math.floor(Math.log(b)/Math.log(1024)));
+      return (b/Math.pow(1024,i)).toFixed(2) + ' ' + u[i];
+    }
+    fetch('/api/status/' + token).then(r => r.json()).then(d => {
+      if (d.error) { document.getElementById('root').innerHTML = '<div class="card" style="text-align:center">اشتراک یافت نشد</div>'; return; }
+      const pct = d.limitBytes > 0 ? Math.min(100, (d.usedBytes / d.limitBytes) * 100) : 0;
+      const exp = d.startOnFirstConnect ? `شروع با اولین اتصال (${d.expireDays} روز)` : d.expireAt ? new Date(d.expireAt*1000).toLocaleDateString('fa-IR') : 'نامحدود';
+      document.getElementById('root').innerHTML = `
+        <div class="card">
+          <div style="font-size:12px;color:#0A84FF;font-weight:700">${d.panelTitle}</div>
+          <h2 style="margin:6px 0 4px">${d.name}</h2>
+          <div style="font-size:13px;color:rgba(235,235,245,0.65)">انقضا: ${exp}</div>
+          <div class="bar"><div class="fill" style="width:${pct}%"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px">
+            <span>مصرف: ${fmt(d.usedBytes)}</span>
+            <span>کل: ${d.limitBytes ? fmt(d.limitBytes) : 'نامحدود'}</span>
+          </div>
+        </div>
+        <div class="card" style="text-align:center">
+          <div class="qr"><canvas id="q"></canvas></div>
+          <div style="margin-top:14px">
+            <button class="btn" onclick="navigator.clipboard.writeText('${d.subUrl}');alert('کپی شد')">کپی لینک سابسکریپشن</button>
+            <button class="btn sec" onclick="navigator.clipboard.writeText('${d.clashUrl}');alert('کپی شد')">کپی لینک Clash Meta</button>
+          </div>
+        </div>`;
+      QRCode.toCanvas(document.getElementById('q'), d.subUrl, { width: 180, margin: 1 });
+    });
+  </script>
+</body>
+</html>
